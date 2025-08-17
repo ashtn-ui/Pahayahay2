@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GitHub User Lookup</title>
+</head>
+<body>
+  <h1>GitHub User Lookup</h1>
+  <form id="searchForm">
+    <input id="username" placeholder="GitHub username" />
+    <button type="submit">Search</button>
+  </form>
+
+  <div id="profile"></div>
+
+  <script>
+    document.querySelector("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("username").value.trim();
+      const container = document.getElementById("profile");
+      container.innerHTML = ""; // clear previous
+
+      if (!username) {
+        container.innerText = "Please enter a username.";
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`);
+        if (!res.ok) {
+          if (res.status === 404) throw new Error("User not found");
+          throw new Error("Network error");
+        }
+        const { avatar_url, bio, login, html_url, name } = await res.json();
+
+        container.innerHTML = `
+          <div class="card">
+            <img src="${avatar_url}" width="100" height="100" alt="${login} avatar" />
+            <div>
+              <strong>${name || login}</strong><br/>
+              <a href="${html_url}" target="_blank" rel="noopener">${html_url}</a>
+              <p>${bio || "No bio available."}</p>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        container.innerText = err.message || "User not found.";
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>
